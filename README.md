@@ -1,12 +1,22 @@
-﻿# Frappe Guides
+# Frappe Guides
 
-Installation and configuration guides for Frappe / ERPNext. Each guide lives on its own branch (with its original history):
+Installation and configuration guides for Frappe / ERPNext, published as a website:
+https://xcal1burgtr.github.io/frappe-guides/ (live once `main` is deployed).
 
-| Branch | Guide |
+| Guide | File |
 |---|---|
-| [`frappe-14-installation`](../../tree/frappe-14-installation) | Frappe / ERPNext v14 installation |
-| [`frappe-15-installation`](../../tree/frappe-15-installation) | Frappe / ERPNext v15 installation |
-| [`post-installation-config`](../../tree/post-installation-config) | Post-installation configuration guide |
-| [`licensing-guide`](../../tree/licensing-guide) | Licensing guide for the automated Frappe install |
+| Frappe / ERPNext 14 on Ubuntu 22.04 | `docs/install/frappe-14-ubuntu-22-04.md` |
+| Frappe / ERPNext 15 on Ubuntu 24.04 | `docs/install/frappe-15-ubuntu-24-04.md` |
+| Post-installation configuration | `docs/post-install/configuration.md` |
 
-Check out a guide with `git checkout <branch>`.
+The licensing guide for the automated installer is **not** published on the site. It stays on the `licensing-guide` branch.
+
+## Develop
+
+```bash
+npm install
+npm start        # dev server with live reload
+npm run build    # production build into build/
+```
+
+Work on `dev`. A push to `main` builds and deploys the site to GitHub Pages (`.github/workflows/deploy.yml`).

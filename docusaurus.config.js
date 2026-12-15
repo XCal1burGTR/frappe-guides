@@ -64,15 +64,53 @@ const config = {
             label: 'Guides',
           },
           {
+            href: 'https://github.com/XCal1burGTR',
+            label: 'Author',
+            position: 'right',
+          },
+          {
             href: 'https://github.com/XCal1burGTR/frappe-guides',
-            label: 'GitHub',
+            label: '★ Star on GitHub',
             position: 'right',
           },
         ],
       },
       footer: {
         style: 'dark',
-        copyright: `Guides for Frappe / ERPNext. Built with Docusaurus.`,
+        links: [
+          {
+            title: 'Guides',
+            items: [
+              {label: 'Frappe 14', to: '/frappe-14/development'},
+              {label: 'Frappe 15', to: '/frappe-15/development'},
+              {label: 'Frappe 16', to: '/frappe-16/development'},
+            ],
+          },
+          {
+            title: 'Author',
+            items: [
+              {label: 'XCal1burGTR on GitHub', href: 'https://github.com/XCal1burGTR'},
+              {
+                label: 'More projects',
+                href: 'https://github.com/XCal1burGTR?tab=repositories',
+              },
+            ],
+          },
+          {
+            title: 'Support the project',
+            items: [
+              {
+                label: '★ Star this repo',
+                href: 'https://github.com/XCal1burGTR/frappe-guides',
+              },
+              {
+                label: 'Report a mistake',
+                href: 'https://github.com/XCal1burGTR/frappe-guides/issues',
+              },
+            ],
+          },
+        ],
+        copyright: `Guides by XCal1burGTR. Free to use. Built with Docusaurus.`,
       },
       prism: {
         theme: prismThemes.github,

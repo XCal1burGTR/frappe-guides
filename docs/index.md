@@ -45,3 +45,12 @@ Reviewed on 2026-12-15 against the current Frappe documentation and the `version
 - Use a fresh server and a **non-root user with sudo**. Frappe should not be installed as root.
 - Run the steps in order. Several later steps assume the earlier ones finished.
 - Copy each code block with the button at its top-right corner.
+
+## About the author
+
+These guides are written and maintained by **[XCal1burGTR](https://github.com/XCal1burGTR)**. See more projects on [GitHub](https://github.com/XCal1burGTR?tab=repositories).
+
+:::tip Did this save you time?
+- **[Star the repo](https://github.com/XCal1burGTR/frappe-guides)** so other people can find the guides.
+- **[Report a mistake](https://github.com/XCal1burGTR/frappe-guides/issues)** if a command fails on your server. Include your Ubuntu and Frappe versions. Real test results are what move steps off the "Still to verify" lists.
+:::

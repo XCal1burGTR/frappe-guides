@@ -24,3 +24,9 @@ npm run build    # production build into build/
 ```
 
 Work on `dev`. A push to `main` builds and deploys the site to GitHub Pages (`.github/workflows/deploy.yml`).
+
+## Author
+
+Written and maintained by [XCal1burGTR](https://github.com/XCal1burGTR) ([more projects](https://github.com/XCal1burGTR?tab=repositories)).
+
+If the guides saved you time, **star the repo** so others can find them. If a command fails on your server, [open an issue](https://github.com/XCal1burGTR/frappe-guides/issues) with your Ubuntu and Frappe versions.

@@ -34,7 +34,6 @@ const config = {
           // Docs-only site: the guides are served from the site root.
           routeBasePath: '/',
           sidebarPath: './sidebars.js',
-          editUrl: 'https://github.com/XCal1burGTR/frappe-guides/tree/main/',
         },
         blog: false,
         theme: {

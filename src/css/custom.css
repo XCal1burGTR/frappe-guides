@@ -85,11 +85,48 @@
   border-radius: 10px;
 }
 
-.footer {
-  --ifm-footer-background-color: #1b1b1d;
-}
 
 /* Landing page: no breadcrumb row above the hero */
 .docs-doc-id-index .theme-doc-breadcrumbs {
   display: none;
+}
+
+/* Sidebar: size to its content so it stays pinned and visible, instead of
+   being a viewport-tall sticky box that the footer pushes up under the navbar. */
+@media (min-width: 997px) {
+  .theme-doc-sidebar-container > div,
+  .theme-doc-sidebar-container > div > div {
+    height: auto;
+  }
+}
+
+/* Footer: distinct from the page in both themes, content centered and aligned */
+.footer {
+  --ifm-footer-background-color: #17181a;
+  --ifm-footer-padding-vertical: 2.5rem;
+  border-top: 1px solid #2a2b2e;
+}
+
+[data-theme='dark'] .footer {
+  --ifm-footer-background-color: #0e0f10;
+}
+
+.footer .container {
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.footer__title {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.footer__copyright {
+  margin-top: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #2a2b2e;
+  font-size: 0.85rem;
+  opacity: 0.75;
 }

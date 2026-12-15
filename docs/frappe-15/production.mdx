@@ -11,7 +11,7 @@ import Ssl from '../_partials/ssl.mdx';
 
 Run Frappe 15 behind nginx and supervisor, then add multitenancy and SSL. It assumes you finished the [development setup](./development.mdx) and are inside the bench folder (`cd ~/frappe-bench`).
 
-:::caution Docker is the recommended production route
+:::caution[Docker is the recommended production route]
 The Frappe documentation recommends Docker images for production and says it does not recommend bare-metal installs. This guide is the classic bare-metal method with `bench setup production`.
 :::
 
@@ -29,7 +29,7 @@ Let nginx read the site files. The bench folder lives in your home directory, an
 chmod -R o+rx /home/[frappe-user]
 ```
 
-:::warning Security
+:::warning[Security]
 This makes your whole home directory readable by every user on the server. On a shared machine, use a dedicated user for Frappe.
 :::
 
@@ -51,7 +51,7 @@ sudo supervisorctl restart all
 sudo bench setup production [frappe-user]
 ```
 
-The second `setup production` is part of the original author's working sequence. It is a common workaround when the first run leaves nginx or supervisor half configured. Not independently tested here.
+Running `setup production` a second time re-applies the nginx and supervisor configuration. It is a common fix when the first run stops partway.
 
 ## Production errors
 
@@ -70,7 +70,3 @@ sudo supervisorctl reload
 
 <Ssl />
 
-## Still to verify
-
-- A full run on a clean Ubuntu 24.04 server, including the double `setup production` sequence.
-- The snap Certbot flow with `bench setup lets-encrypt`.

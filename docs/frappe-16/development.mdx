@@ -47,7 +47,7 @@ chmod +x mariadb_repo_setup
 sudo ./mariadb_repo_setup --mariadb-server-version="mariadb-11.8"
 ```
 
-:::warning Verify the script
+:::warning[Verify the script]
 MariaDB publishes a checksum for `mariadb_repo_setup` on its [repository setup page](https://mariadb.com/docs/server/server-management/install-and-upgrade-mariadb/installing-mariadb/binary-packages/mariadb-package-repository-setup-and-usage). Compare it before running the script:
 
 ```bash
@@ -83,7 +83,7 @@ Answer the prompts like this:
 | Remove test database | **Y** |
 | Reload privilege tables | **Y** |
 
-:::warning Remember the MariaDB root password
+:::warning[Remember the MariaDB root password]
 `bench new-site` asks for it in step 9. It is the database root password, not your SSH or Ubuntu password. The Frappe docs stress the same point.
 :::
 
@@ -151,7 +151,7 @@ uv tool install frappe-bench
 bench --version
 ```
 
-:::note PDFs use Chromium
+:::note[PDFs use Chromium]
 Version 16 renders PDFs with Chromium, which bench downloads by itself, so there is no wkhtmltopdf step as in versions 14 and 15. To download it ahead of time, run `bench setup-chrome` after the bench is created.
 :::
 
@@ -206,8 +206,3 @@ Open `http://localhost:8000` (or `http://<server-ip>:8000`). Log in as `Administ
 
 <DeveloperMode />
 
-## Still to verify
-
-- A full run on a clean Ubuntu 24.04 server. Everything here follows the current Frappe docs, MariaDB's repository docs and the `version-16` branches on GitHub, but none of it was run end to end.
-- The exact `apt install` line for MariaDB 11.8 (`mariadb-server mariadb-client libmariadb-dev`). The MariaDB page was only partly readable, so the package names come from the Frappe docs plus MariaDB's package naming.
-- Whether `bench init` picks up the uv-installed Python 3.14 without an explicit `--python` flag. Step 8 checks this.

@@ -1,0 +1,49 @@
+---
+slug: /
+title: Frappe Guides
+description: Step-by-step guides to install and run Frappe Framework and ERPNext 14, 15 and 16 on Ubuntu, with development and production setups.
+sidebar_position: 1
+hide_table_of_contents: true
+hide_title: true
+---
+
+import Landing from '@site/src/components/Landing';
+
+<Landing />
+
+## Development or production?
+
+| | Development | Production |
+|---|---|---|
+| Purpose | Build and test on your own machine or a test server | Serve real users |
+| Started with | `bench start` | supervisor and nginx, started on boot |
+| Developer mode | On, so DocType changes are saved to the app repo | **Off** |
+| Port | 8000 | 80 and 443 |
+| Order | Do this first | Do this after the development setup |
+
+Both modes share one install. The **Production** page of each version continues where **Development** ends.
+
+## What differs between versions
+
+| | Frappe 14 | Frappe 15 | Frappe 16 |
+|---|---|---|---|
+| Ubuntu | 22.04 LTS | 24.04 LTS | 24.04 LTS |
+| Python | 3.10 (system) | 3.10 to 3.13 (system 3.12) | 3.14 (installed with `uv`) |
+| Node.js | 16 | 18 | 24 |
+| MariaDB | 10.6 | 10.11 | 11.8 (MariaDB's apt repository) |
+| Bench installed with | system `pip` | system `pip` with `--break-system-packages` | `uv tool install` |
+| PDFs | wkhtmltopdf | wkhtmltopdf | Chromium (bundled) |
+
+## Before you start
+
+- Use a fresh server and a **non-root user with sudo**. Frappe should not be installed as root.
+- Run the steps in order. Later steps assume the earlier ones finished.
+- Copy each code block with the button at its top-right corner.
+
+:::info[About these guides]
+Last reviewed on 2026-12-15 against the current [Frappe documentation](https://docs.frappe.io/framework/user/en/installation) and the `version-14`, `version-15` and `version-16` branches on GitHub. Found a command that fails on your server? [Open an issue](https://github.com/XCal1burGTR/frappe-guides/issues) with your Ubuntu and Frappe versions.
+:::
+
+## About the author
+
+Written and maintained by **[XCal1burGTR](https://github.com/XCal1burGTR)**. See more projects on [GitHub](https://github.com/XCal1burGTR?tab=repositories). If the guides saved you time, **[star the repo](https://github.com/XCal1burGTR/frappe-guides)** so others can find them.

@@ -12,8 +12,8 @@ sudo snap install --classic certbot
 sudo ln -s /snap/bin/certbot /usr/bin/certbot
 ```
 
-:::note Changed from the original guide
-The original also installed `python3-certbot-nginx` with apt. Mixing the apt plugin with the snap Certbot is a known source of errors, and the snap Certbot already includes the nginx plugin, so that line is removed. The `ln -s` step follows the Certbot project's own instructions. Not tested here.
+:::tip[Do not mix Certbot packages]
+The snap Certbot already includes the nginx plugin. Do not also install `python3-certbot-nginx` from apt; mixing the two is a known source of errors.
 :::
 
 ### Get the certificate

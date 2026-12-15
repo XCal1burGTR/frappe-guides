@@ -4,8 +4,8 @@ import {themes as prismThemes} from 'prism-react-renderer';
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'Frappe Guides',
-  tagline: 'Install and configure Frappe / ERPNext on Ubuntu',
-  favicon: 'img/favicon.ico',
+  tagline: 'Install and run Frappe / ERPNext on Ubuntu',
+  favicon: 'img/favicon.svg',
 
   future: {
     v4: true,
@@ -34,6 +34,7 @@ const config = {
           // Docs-only site: the guides are served from the site root.
           routeBasePath: '/',
           sidebarPath: './sidebars.js',
+          showLastUpdateTime: true,
         },
         blog: false,
         theme: {
@@ -47,6 +48,13 @@ const config = {
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
       image: 'img/social-card.png',
+      metadata: [
+        {
+          name: 'keywords',
+          content:
+            'frappe, erpnext, installation guide, ubuntu, bench, mariadb, nginx, supervisor, multitenancy, lets encrypt',
+        },
+      ],
       colorMode: {
         respectPrefersColorScheme: true,
       },
@@ -58,22 +66,35 @@ const config = {
         },
         items: [
           {
-            type: 'docSidebar',
-            sidebarId: 'guidesSidebar',
+            to: '/frappe-16/development',
+            label: 'Frappe 16',
             position: 'left',
-            label: 'Guides',
+            activeBaseRegex: '/frappe-16/',
           },
           {
-            href: 'https://github.com/XCal1burGTR',
-            label: 'Author',
-            position: 'right',
+            to: '/frappe-15/development',
+            label: 'Frappe 15',
+            position: 'left',
+            activeBaseRegex: '/frappe-15/',
+          },
+          {
+            to: '/frappe-14/development',
+            label: 'Frappe 14',
+            position: 'left',
+            activeBaseRegex: '/frappe-14/',
           },
           {
             href: 'https://github.com/XCal1burGTR/frappe-guides',
-            label: '★ Star on GitHub',
             position: 'right',
+            className: 'header-github-link',
+            'aria-label': 'GitHub repository',
           },
         ],
+      },
+      docs: {
+        sidebar: {
+          hideable: true,
+        },
       },
       footer: {
         style: 'dark',
@@ -81,9 +102,9 @@ const config = {
           {
             title: 'Guides',
             items: [
-              {label: 'Frappe 14', to: '/frappe-14/development'},
-              {label: 'Frappe 15', to: '/frappe-15/development'},
               {label: 'Frappe 16', to: '/frappe-16/development'},
+              {label: 'Frappe 15', to: '/frappe-15/development'},
+              {label: 'Frappe 14', to: '/frappe-14/development'},
             ],
           },
           {
@@ -97,20 +118,20 @@ const config = {
             ],
           },
           {
-            title: 'Support the project',
+            title: 'Project',
             items: [
               {
-                label: '★ Star this repo',
+                label: 'Source on GitHub',
                 href: 'https://github.com/XCal1burGTR/frappe-guides',
               },
               {
-                label: 'Report a mistake',
+                label: 'Report an issue',
                 href: 'https://github.com/XCal1burGTR/frappe-guides/issues',
               },
             ],
           },
         ],
-        copyright: `Guides by XCal1burGTR. Free to use. Built with Docusaurus.`,
+        copyright: `Guides by XCal1burGTR. Not affiliated with Frappe Technologies. Built with Docusaurus.`,
       },
       prism: {
         theme: prismThemes.github,

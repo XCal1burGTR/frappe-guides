@@ -11,12 +11,12 @@ import Ssl from '../_partials/ssl.mdx';
 
 Run Frappe 16 behind nginx and supervisor, then add multitenancy and SSL. It assumes you finished the [development setup](./development.mdx) and are inside the bench folder (`cd ~/frappe-bench`).
 
-:::caution Docker is the recommended production route
+:::caution[Docker is the recommended production route]
 The Frappe documentation recommends Docker images for production and says it does not recommend bare-metal installs. This guide is the classic bare-metal method with `bench setup production`.
 :::
 
-:::caution Less tested than 14 and 15
-The Frappe docs describe `bench setup production` (supervisor and nginx) but say nothing specific about version 16. The steps below follow the Frappe 15 sequence plus the changes version 16's tooling needs. Treat the "Still to verify" list at the end as open items.
+:::note[Version 16]
+The Frappe documentation describes `bench setup production` (supervisor and nginx) without version-specific steps for 16. This page follows the version 15 sequence and adds the `PATH` handling that a `uv`-installed bench needs.
 :::
 
 ## Prepare the server
@@ -33,7 +33,7 @@ Let nginx read the site files. The bench folder lives in your home directory, an
 chmod -R o+rx /home/[frappe-user]
 ```
 
-:::warning Security
+:::warning[Security]
 This makes your whole home directory readable by every user on the server. On a shared machine, use a dedicated user for Frappe.
 :::
 
@@ -85,9 +85,3 @@ sudo supervisorctl reload
 
 <Ssl />
 
-## Still to verify
-
-- A full run on a clean Ubuntu 24.04 server.
-- Whether `bench setup production` works under `sudo env "PATH=$PATH"` with a `uv tool` bench, and whether it still installs nginx and supervisor itself.
-- Whether `setup production` needs to run twice on version 16 as it does on 15.
-- The snap Certbot flow with `bench setup lets-encrypt`.

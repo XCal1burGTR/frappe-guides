@@ -1,0 +1,213 @@
+---
+title: Development setup
+sidebar_position: 1
+---
+
+import DeveloperMode from '../_partials/developer-mode.mdx';
+
+# Frappe 16 development setup (Ubuntu 24.04 LTS)
+
+Install Frappe Framework version 16 and ERPNext on a clean Ubuntu 24.04 LTS server and run it in development mode with `bench start`.
+
+## Prerequisites
+
+- **OS:** Ubuntu 24.04 LTS or newer (the Frappe docs say Ubuntu 24.04+ or Debian 13+)
+- **User:** a non-root user with sudo privileges (do not install Frappe as root)
+
+Version 16 needs newer tools than 14 and 15, and Ubuntu 24.04 does not ship them, so this guide installs them itself:
+
+| Tool | Version 16 needs | Ubuntu 24.04 default | How this guide gets it |
+|---|---|---|---|
+| Python | 3.14 | 3.12 | `uv` |
+| Node.js | 24 | none | `nvm` |
+| MariaDB | 11.8 | 10.11 | MariaDB's own apt repository |
+| Redis | 6 or newer | fits | apt |
+
+## 1. Update and upgrade packages
+
+```bash
+sudo apt-get update -y
+sudo apt-get upgrade -y
+```
+
+## 2. Install Git and build tools
+
+```bash
+sudo apt-get install git curl pkg-config apt-transport-https software-properties-common -y
+sudo apt-get install redis-server -y
+```
+
+## 3. Install MariaDB 11.8
+
+Ubuntu 24.04 only carries MariaDB 10.11, so add MariaDB's own repository for 11.8 first.
+
+```bash
+curl -LsSO https://r.mariadb.com/downloads/mariadb_repo_setup
+chmod +x mariadb_repo_setup
+sudo ./mariadb_repo_setup --mariadb-server-version="mariadb-11.8"
+```
+
+:::warning Verify the script
+MariaDB publishes a checksum for `mariadb_repo_setup` on its [repository setup page](https://mariadb.com/docs/server/server-management/install-and-upgrade-mariadb/installing-mariadb/binary-packages/mariadb-package-repository-setup-and-usage). Compare it before running the script:
+
+```bash
+echo "<checksum-from-the-page>  mariadb_repo_setup" | sha256sum -c -
+```
+:::
+
+Install the server, client and development library:
+
+```bash
+sudo apt-get update -y
+sudo apt-get install mariadb-server mariadb-client libmariadb-dev -y
+mariadb --version
+```
+
+The last command should print a version that starts with `11.8`.
+
+### Secure the installation
+
+```bash
+sudo mariadb-secure-installation
+```
+
+Answer the prompts like this:
+
+| Prompt | Answer |
+|---|---|
+| Enter current password for root | Press **Enter**. A fresh install has no password. |
+| Switch to unix_socket authentication | **Y** |
+| Change the root password | **Y**, then choose a strong password |
+| Remove anonymous users | **Y** |
+| Disallow root login remotely | **N** |
+| Remove test database | **Y** |
+| Reload privilege tables | **Y** |
+
+:::warning Remember the MariaDB root password
+`bench new-site` asks for it in step 9. It is the database root password, not your SSH or Ubuntu password. The Frappe docs stress the same point.
+:::
+
+### Configure MariaDB
+
+Frappe creates its databases as `utf8mb4` with the `utf8mb4_unicode_ci` collation. Setting the same defaults on the server keeps everything consistent:
+
+```bash
+sudo nano /etc/mysql/my.cnf
+```
+
+Add this at the end of the file:
+
+```ini
+[mysqld]
+character-set-client-handshake = FALSE
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+
+[mysql]
+default-character-set = utf8mb4
+```
+
+Save and exit (Ctrl+O, Enter, Ctrl+X), then restart:
+
+```bash
+sudo service mariadb restart
+```
+
+## 4. Install Python 3.14 with uv
+
+Version 16 requires Python 3.14, which Ubuntu 24.04 does not package. `uv` installs it for your user without touching the system Python.
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Close and reopen the terminal so `uv` is on your `PATH`, then:
+
+```bash
+uv python install 3.14 --default
+python3 --version
+```
+
+The last command should print `Python 3.14.x`. If it still prints 3.12, make sure `~/.local/bin` comes first in your `PATH`.
+
+## 5. Install Node.js 24 and Yarn
+
+```bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+```
+
+Close and reopen the terminal (or run `source ~/.bashrc`) so `nvm` is available, then:
+
+```bash
+nvm install 24
+node -v
+npm install -g yarn
+```
+
+## 6. Install Frappe Bench
+
+```bash
+uv tool install frappe-bench
+bench --version
+```
+
+:::note PDFs use Chromium
+Version 16 renders PDFs with Chromium, which bench downloads by itself, so there is no wkhtmltopdf step as in versions 14 and 15. To download it ahead of time, run `bench setup-chrome` after the bench is created.
+:::
+
+## 7. Initialize bench
+
+`frappe-bench` is the folder name, change it if you like.
+
+```bash
+bench init --frappe-branch version-16 frappe-bench
+cd frappe-bench
+```
+
+## 8. Check the Python version bench is using
+
+```bash
+./env/bin/python --version
+```
+
+It should print `Python 3.14.x`.
+
+## 9. Create a site
+
+Replace `[site-name]` with your site name, for example `site1.local`.
+
+```bash
+bench new-site [site-name]
+bench use [site-name]
+```
+
+## 10. Install ERPNext and HRMS
+
+```bash
+# Download the apps
+bench get-app --branch version-16 payments
+bench get-app --branch version-16 erpnext
+bench get-app --branch version-16 hrms
+
+# Install them on the site
+bench --site [site-name] install-app erpnext
+bench --site [site-name] install-app hrms
+```
+
+## 11. Start the server
+
+```bash
+bench start
+```
+
+Open `http://localhost:8000` (or `http://<server-ip>:8000`). Log in as `Administrator` with the password you set in `bench new-site`.
+
+`bench start` runs development mode only. For a real server, continue with the [production guide](./production.mdx).
+
+<DeveloperMode />
+
+## Still to verify
+
+- A full run on a clean Ubuntu 24.04 server. Everything here follows the current Frappe docs, MariaDB's repository docs and the `version-16` branches on GitHub, but none of it was run end to end.
+- The exact `apt install` line for MariaDB 11.8 (`mariadb-server mariadb-client libmariadb-dev`). The MariaDB page was only partly readable, so the package names come from the Frappe docs plus MariaDB's package naming.
+- Whether `bench init` picks up the uv-installed Python 3.14 without an explicit `--python` flag. Step 8 checks this.

@@ -1,16 +1,20 @@
 ---
-title: Frappe / ERPNext 14 on Ubuntu 22.04
-sidebar_position: 1
+title: Development setup
+sidebar_position: 2
 ---
 
-# Frappe 14 installation guide (Ubuntu 22.04 LTS)
+import DeveloperMode from '../_partials/developer-mode.mdx';
 
-Install Frappe Framework version 14 and ERPNext on a clean Ubuntu 22.04 LTS server.
+# Frappe 15 development setup (Ubuntu 24.04 LTS)
+
+Install Frappe Framework version 15 and ERPNext on a clean Ubuntu 24.04 LTS server and run it in development mode with `bench start`.
 
 ## Prerequisites
 
-- **OS:** Ubuntu 22.04 LTS
+- **OS:** Ubuntu 24.04 LTS
 - **User:** a non-root user with sudo privileges (do not install Frappe as root)
+
+Ubuntu 24.04 ships Python 3.12 and MariaDB 10.11. Frappe 15 works with Python 3.10 to 3.13, Node 18 or newer, and MariaDB 10.6.6 or newer, so the defaults fit.
 
 ## 1. Update and upgrade packages
 
@@ -21,16 +25,10 @@ sudo apt-get upgrade -y
 
 ## 2. Install Git and Python tools
 
-Ubuntu 22.04 ships Python 3.10, which is what version 14 expects.
-
 ```bash
 sudo apt-get install git -y
 sudo apt-get install python3-dev python3-setuptools python3-pip python3-venv -y
 ```
-
-:::note Changed from the original guide
-The original installed `python3.12-venv`, which does not exist on Ubuntu 22.04. `python3-venv` installs the right package for the system Python.
-:::
 
 ## 3. Install MariaDB
 
@@ -58,7 +56,7 @@ Answer the prompts like this:
 | Reload privilege tables | **Y** |
 
 :::warning Remember the MariaDB root password
-`bench new-site` asks for it in step 8. It is the database root password, not your SSH or Ubuntu password.
+`bench new-site` asks for it in step 9. It is the database root password, not your SSH or Ubuntu password. The original guide said to enter your "SSH root password" at the first prompt, which is wrong.
 :::
 
 ### Configure MariaDB
@@ -93,7 +91,7 @@ sudo apt-get install redis-server -y
 
 ## 5. Install Node.js and Yarn
 
-Frappe 14 was written against Node 16. Newer Node (18) is also used with it, but this guide keeps 16.
+Frappe 15 needs Node 18 or newer. This guide uses 18.
 
 ```bash
 sudo apt install curl -y
@@ -105,7 +103,7 @@ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
 Close and reopen the terminal (or run `source ~/.bashrc`) so `nvm` is available, then:
 
 ```bash
-nvm install 16
+nvm install 18
 npm install -g yarn
 ```
 
@@ -126,51 +124,55 @@ sudo apt-get install xvfb libfontconfig wkhtmltopdf -y
 Frappe has historically asked for the *patched Qt* build of wkhtmltopdf 0.12.x. The apt package may not be that build. If PDF headers, footers or margins look wrong after install, install the patched package from the wkhtmltopdf project instead. This has not been tested for this guide.
 :::
 
-## 7. Install Frappe Bench
+## 7. Install Frappe Bench and Ansible
+
+Ubuntu 24.04 blocks system-wide `pip` installs (PEP 668), so the `--break-system-packages` flag is required here.
 
 ```bash
-sudo -H pip3 install frappe-bench
+sudo -H pip3 install frappe-bench --break-system-packages
+sudo -H pip3 install ansible --break-system-packages
 ```
 
-## 8. Initialize bench and create a site
+:::tip Why system-wide and not pipx
+Installing as root puts `bench` in `/usr/local/bin`, where `sudo bench setup production` can find it later. A per-user install (pipx, `uv tool`) puts it in `~/.local/bin`, which `sudo` does not search by default, so the production commands would fail with "command not found". Ansible is used by `bench setup production`.
+:::
 
-Create the bench. `frappe-bench` is the folder name, change it if you like.
+## 8. Initialize bench
+
+`frappe-bench` is the folder name, change it if you like.
 
 ```bash
-bench init --frappe-branch version-14 frappe-bench
+bench init --frappe-branch version-15 frappe-bench
 cd frappe-bench
 ```
 
-Create a site. Replace `[site-name]` with your site name, for example `site1.local`.
+:::note Changed from the original guide
+The original command was `bench init frappe-bench --frappe-branch version-15 [folder_name]`, which names the folder twice. The `chmod -R o+rx /home/[user]` step moved to the [production guide](./production.mdx#prepare-the-server), since only production (nginx) needs it.
+:::
+
+## 9. Create a site
+
+Replace `[site-name]` with your site name, for example `site1.local`.
 
 ```bash
 bench new-site [site-name]
-```
-
-Make it the default site:
-
-```bash
 bench use [site-name]
 ```
 
-:::note Changed from the original guide
-The original command was `bench init frappe-bench --frappe-branch version-14 [folder_name]`, which names the folder twice. The `chmod -R o+rx /home/[user]` step moved to [Post-installation configuration](../post-install/configuration#2-production-setup-ubuntu-server-only), since only production (nginx) needs it.
-:::
-
-## 9. Install ERPNext and HRMS
+## 10. Install ERPNext and HRMS
 
 ```bash
 # Download the apps
-bench get-app --branch version-14 payments
-bench get-app --branch version-14 erpnext
-bench get-app --branch version-14 hrms
+bench get-app --branch version-15 payments
+bench get-app --branch version-15 erpnext
+bench get-app --branch version-15 hrms
 
 # Install them on the site
 bench --site [site-name] install-app erpnext
 bench --site [site-name] install-app hrms
 ```
 
-## 10. Start the server
+## 11. Start the server
 
 ```bash
 bench start
@@ -178,9 +180,11 @@ bench start
 
 Open `http://localhost:8000` (or `http://<server-ip>:8000`). Log in as `Administrator` with the password you set in `bench new-site`.
 
-`bench start` is for development. For a real server, continue with [Post-installation configuration](../post-install/configuration).
+`bench start` runs development mode only. For a real server, continue with the [production guide](./production.mdx).
+
+<DeveloperMode />
 
 ## Still to verify
 
-- A full run on a clean Ubuntu 22.04 server.
-- That `payments` has a `version-14` branch on the day you install. If `bench get-app` says the branch is missing, drop `--branch version-14` for that app.
+- A full run on a clean Ubuntu 24.04 server.
+- That `payments` has a `version-15` branch on the day you install. If `bench get-app` says the branch is missing, drop `--branch version-15` for that app.

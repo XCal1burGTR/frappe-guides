@@ -1,0 +1,76 @@
+---
+title: Production setup
+sidebar_position: 2
+---
+
+import DnsMultitenancy from '../_partials/dns-multitenancy.mdx';
+import PortMultitenancy from '../_partials/port-multitenancy.mdx';
+import Ssl from '../_partials/ssl.mdx';
+
+# Frappe 15 production setup (Ubuntu 24.04 LTS)
+
+Run Frappe 15 behind nginx and supervisor, then add multitenancy and SSL. It assumes you finished the [development setup](./development.mdx) and are inside the bench folder (`cd ~/frappe-bench`).
+
+:::caution Docker is the recommended production route
+The Frappe documentation recommends Docker images for production and says it does not recommend bare-metal installs. This guide is the classic bare-metal method with `bench setup production`.
+:::
+
+## Prepare the server
+
+Turn developer mode off if you enabled it. It must not run in production:
+
+```bash
+bench set-config -g developer_mode 0
+```
+
+Let nginx read the site files. The bench folder lives in your home directory, and nginx has to traverse it:
+
+```bash
+chmod -R o+rx /home/[frappe-user]
+```
+
+:::warning Security
+This makes your whole home directory readable by every user on the server. On a shared machine, use a dedicated user for Frappe.
+:::
+
+## Set up production
+
+Frappe 15 needs the scheduler enabled and maintenance mode off:
+
+```bash
+bench --site [site-name] enable-scheduler
+bench --site [site-name] set-maintenance-mode off
+```
+
+Then set up production, nginx and supervisor:
+
+```bash
+sudo bench setup production [frappe-user]
+bench setup nginx
+sudo supervisorctl restart all
+sudo bench setup production [frappe-user]
+```
+
+The second `setup production` is part of the original author's working sequence. It is a common workaround when the first run leaves nginx or supervisor half configured. Not independently tested here.
+
+## Production errors
+
+If one component fails, set it up again on its own:
+
+```bash
+bench setup socketio
+bench setup supervisor
+bench setup redis
+sudo supervisorctl reload
+```
+
+<DnsMultitenancy />
+
+<PortMultitenancy />
+
+<Ssl />
+
+## Still to verify
+
+- A full run on a clean Ubuntu 24.04 server, including the double `setup production` sequence.
+- The snap Certbot flow with `bench setup lets-encrypt`.

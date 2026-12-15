@@ -1,0 +1,34 @@
+## Port-based multitenancy (a second bench on another port)
+
+Use this for port-based multitenancy: a second bench on the same server, with each bench on its own port.
+
+**1. Install and set up supervisor**
+
+```bash
+sudo apt -y install supervisor
+bench setup supervisor
+sudo ln -s `pwd`/config/supervisor.conf /etc/supervisor/conf.d/[folder_name].conf
+```
+
+**2. Generate the nginx config**
+
+```bash
+bench setup nginx
+```
+
+**3. Change the port**
+
+If the second bench should listen on port 81, the third on 82, and so on:
+
+```bash
+sudo nano config/nginx.conf
+# change 'listen 80;' to 'listen 81;'
+```
+
+**4. Link the config and reload**
+
+```bash
+sudo ln -s `pwd`/config/nginx.conf /etc/nginx/conf.d/[folder_name].conf
+sudo service nginx reload
+sudo supervisorctl reload
+```

@@ -1,13 +1,17 @@
 # Frappe Guides
 
-Installation and configuration guides for Frappe / ERPNext, published as a website:
-https://xcal1burgtr.github.io/frappe-guides/ (live once `main` is deployed).
+Installation and production guides for Frappe / ERPNext versions 14, 15 and 16, published as a website:
+https://xcal1burgtr.github.io/frappe-guides/
 
-| Guide | File |
-|---|---|
-| Frappe / ERPNext 14 on Ubuntu 22.04 | `docs/install/frappe-14-ubuntu-22-04.md` |
-| Frappe / ERPNext 15 on Ubuntu 24.04 | `docs/install/frappe-15-ubuntu-24-04.md` |
-| Post-installation configuration | `docs/post-install/configuration.md` |
+Every version has a **Development** guide (install, `bench start`, developer mode) and a **Production** guide (nginx, supervisor, multitenancy, SSL).
+
+| Frappe | Ubuntu | Development | Production |
+|---|---|---|---|
+| 14 | 22.04 | `docs/frappe-14/development.mdx` | `docs/frappe-14/production.mdx` |
+| 15 | 24.04 | `docs/frappe-15/development.mdx` | `docs/frappe-15/production.mdx` |
+| 16 | 24.04 | `docs/frappe-16/development.mdx` | `docs/frappe-16/production.mdx` |
+
+Shared sections (developer mode, DNS and port multitenancy, SSL) live in `docs/_partials/` and are imported into each page.
 
 The licensing guide for the automated installer is **not** published on the site. It stays on the `licensing-guide` branch.
 

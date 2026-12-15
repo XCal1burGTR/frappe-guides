@@ -1,0 +1,38 @@
+## Enable developer mode
+
+Developer mode saves changes to DocTypes, reports and similar into the app repository, so you can commit them.
+
+:::danger Development only
+Do not leave developer mode on in a production site.
+:::
+
+### Option A: bench command (recommended)
+
+```bash
+bench set-config -g developer_mode 1
+```
+
+`-g` sets it for every site on the bench. For one site only:
+
+```bash
+bench --site [site-name] set-config developer_mode 1
+```
+
+### Option B: edit the config file
+
+Edit `sites/[site-name]/site_config.json` and add `"developer_mode": 1`:
+
+```json
+{
+  "developer_mode": 1
+}
+```
+
+Keep the other keys that are already in the file.
+
+### After enabling
+
+```bash
+bench --site [site-name] clear-cache
+bench setup requirements --dev
+```

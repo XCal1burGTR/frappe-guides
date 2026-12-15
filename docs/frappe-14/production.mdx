@@ -1,0 +1,66 @@
+---
+title: Production setup
+sidebar_position: 2
+---
+
+import DnsMultitenancy from '../_partials/dns-multitenancy.mdx';
+import PortMultitenancy from '../_partials/port-multitenancy.mdx';
+import Ssl from '../_partials/ssl.mdx';
+
+# Frappe 14 production setup (Ubuntu 22.04 LTS)
+
+Run Frappe 14 behind nginx and supervisor, then add multitenancy and SSL. It assumes you finished the [development setup](./development.mdx) and are inside the bench folder (`cd ~/frappe-bench`).
+
+:::caution Docker is the recommended production route
+The Frappe documentation recommends Docker images for production and says it does not recommend bare-metal installs. This guide is the classic bare-metal method with `bench setup production`.
+:::
+
+## Prepare the server
+
+Turn developer mode off if you enabled it. It must not run in production:
+
+```bash
+bench set-config -g developer_mode 0
+```
+
+Let nginx read the site files. The bench folder lives in your home directory, and nginx has to traverse it:
+
+```bash
+chmod -R o+rx /home/[frappe-user]
+```
+
+:::warning Security
+This makes your whole home directory readable by every user on the server. On a shared machine, use a dedicated user for Frappe.
+:::
+
+## Set up production
+
+```bash
+sudo bench setup production [frappe-user]
+bench setup nginx
+sudo supervisorctl restart all
+```
+
+Open the server's IP or domain on port 80. The site now starts on boot.
+
+## Production errors
+
+If one component fails, set it up again on its own:
+
+```bash
+bench setup socketio
+bench setup supervisor
+bench setup redis
+sudo supervisorctl reload
+```
+
+<DnsMultitenancy />
+
+<PortMultitenancy />
+
+<Ssl />
+
+## Still to verify
+
+- A full run on a clean Ubuntu 22.04 server.
+- The snap Certbot flow with `bench setup lets-encrypt`.

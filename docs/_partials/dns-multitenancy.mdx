@@ -1,0 +1,28 @@
+## DNS-based multitenancy
+
+Host several sites on the same port (80 or 443). Nginx routes each request by hostname, for example `site1.com` and `site2.com`.
+
+**1. Turn it on**
+
+```bash
+bench config dns_multitenant on
+```
+
+**2. Name each site after its domain**
+
+The site folder name must equal the hostname:
+
+```bash
+bench new-site site2.com
+```
+
+**3. Apply**
+
+```bash
+bench setup nginx
+sudo service nginx reload
+```
+
+:::note DNS record
+Create an **A record** at your DNS provider (GoDaddy, Cloudflare and so on) that points each domain to the server IP.
+:::

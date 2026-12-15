@@ -1,0 +1,31 @@
+## SSL with Let's Encrypt
+
+`bench setup lets-encrypt` needs DNS multitenancy (the section above) turned on, a real domain (not `.local`), and an A record already pointing at the server.
+
+### First-time setup: install Certbot
+
+```bash
+sudo apt-get update
+sudo snap install core
+sudo snap refresh core
+sudo snap install --classic certbot
+sudo ln -s /snap/bin/certbot /usr/bin/certbot
+```
+
+:::note Changed from the original guide
+The original also installed `python3-certbot-nginx` with apt. Mixing the apt plugin with the snap Certbot is a known source of errors, and the snap Certbot already includes the nginx plugin, so that line is removed. The `ln -s` step follows the Certbot project's own instructions. Not tested here.
+:::
+
+### Get the certificate
+
+```bash
+sudo -H bench setup lets-encrypt [site-name]
+```
+
+### Alternative: Certbot directly
+
+If you prefer to manage nginx yourself:
+
+```bash
+sudo certbot --nginx
+```

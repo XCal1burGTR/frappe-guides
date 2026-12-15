@@ -1,0 +1,93 @@
+---
+title: Production setup
+sidebar_position: 2
+---
+
+import DnsMultitenancy from '../_partials/dns-multitenancy.mdx';
+import PortMultitenancy from '../_partials/port-multitenancy.mdx';
+import Ssl from '../_partials/ssl.mdx';
+
+# Frappe 16 production setup (Ubuntu 24.04 LTS)
+
+Run Frappe 16 behind nginx and supervisor, then add multitenancy and SSL. It assumes you finished the [development setup](./development.mdx) and are inside the bench folder (`cd ~/frappe-bench`).
+
+:::caution Docker is the recommended production route
+The Frappe documentation recommends Docker images for production and says it does not recommend bare-metal installs. This guide is the classic bare-metal method with `bench setup production`.
+:::
+
+:::caution Less tested than 14 and 15
+The Frappe docs describe `bench setup production` (supervisor and nginx) but say nothing specific about version 16. The steps below follow the Frappe 15 sequence plus the changes version 16's tooling needs. Treat the "Still to verify" list at the end as open items.
+:::
+
+## Prepare the server
+
+Turn developer mode off if you enabled it. It must not run in production:
+
+```bash
+bench set-config -g developer_mode 0
+```
+
+Let nginx read the site files. The bench folder lives in your home directory, and nginx has to traverse it:
+
+```bash
+chmod -R o+rx /home/[frappe-user]
+```
+
+:::warning Security
+This makes your whole home directory readable by every user on the server. On a shared machine, use a dedicated user for Frappe.
+:::
+
+## Set up production
+
+Enable the scheduler and turn maintenance mode off:
+
+```bash
+bench --site [site-name] enable-scheduler
+bench --site [site-name] set-maintenance-mode off
+```
+
+Install the web server and process manager if they are not already there:
+
+```bash
+sudo apt install nginx supervisor -y
+```
+
+Set up production. Bench came from `uv tool install`, which puts it in `~/.local/bin`. Plain `sudo` does not search that folder, so pass your `PATH` through:
+
+```bash
+sudo env "PATH=$PATH" bench setup production [frappe-user]
+bench setup nginx
+sudo supervisorctl restart all
+```
+
+If `sudo bench` works on your server without the `env` part, use the shorter form.
+
+PDFs are rendered with Chromium in version 16. Download it ahead of time so the first PDF is not slow:
+
+```bash
+bench setup-chrome
+```
+
+## Production errors
+
+If one component fails, set it up again on its own:
+
+```bash
+bench setup socketio
+bench setup supervisor
+bench setup redis
+sudo supervisorctl reload
+```
+
+<DnsMultitenancy />
+
+<PortMultitenancy />
+
+<Ssl />
+
+## Still to verify
+
+- A full run on a clean Ubuntu 24.04 server.
+- Whether `bench setup production` works under `sudo env "PATH=$PATH"` with a `uv tool` bench, and whether it still installs nginx and supervisor itself.
+- Whether `setup production` needs to run twice on version 16 as it does on 15.
+- The snap Certbot flow with `bench setup lets-encrypt`.
